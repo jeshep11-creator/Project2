@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TeamFlow - ระบบจัดการงานและบอร์ดคนทำงานของทีม</title>
+    <!-- Google Fonts: Prompt for Thai & Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons for premium visual design -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- App Container -->
+    <div id="app">
+        
+        <!-- ==================== 1. LOGIN SCREEN ==================== -->
+        <div id="login-screen" class="screen">
+            <div class="login-background"></div>
+            <div class="login-card glass">
+                <div class="login-header">
+                    <div class="logo-icon glass-icon">
+                        <i data-lucide="check-square"></i>
+                    </div>
+                    <h1>TeamFlow</h1>
+                    <p>ระบบจัดการงานและภาพรวมทีมงานแบบง่าย</p>
+                </div>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-user"><i data-lucide="user"></i> เลือกบัญชีผู้ใช้</label>
+                        <select id="login-user" required>
+                            <option value="" disabled selected>-- เลือกผู้ใช้งาน --</option>
+                            <option value="supervisor">หัวหน้างาน (Supervisor)</option>
+                            <option value="somchai">คุณสมชาย (Somchai) - ทีมงาน</option>
+                            <option value="somsri">คุณสมศรี (Somsri) - ทีมงาน</option>
+                            <option value="wichai">คุณวิชัย (Wichai) - ทีมงาน</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password"><i data-lucide="lock"></i> รหัสผ่าน</label>
+                        <input type="password" id="login-password" placeholder="กรอกรหัสผ่าน" required>
+                        <span class="password-hint">คำแนะนำ: หัวหน้าใช้ <strong>admin</strong> | ทีมงานใช้ <strong>1234</strong></span>
+                    </div>
+                    
+                    <div id="login-error" class="error-message hidden">
+                        <i data-lucide="alert-circle"></i> รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง
+                    </div>
+                    
+                    <button type="submit" class="btn-primary login-btn">
+                        <span>เข้าสู่ระบบ</span> <i data-lucide="arrow-right"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ==================== MAIN APPLICATION CONTAINER (After Logged In) ==================== -->
+        <div id="main-layout" class="screen hidden">
+            <!-- Navigation Header -->
+            <header class="main-header glass">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-circle">
+                            <i data-lucide="check-square"></i>
+                        </div>
+                        <h2>TeamFlow</h2>
+                    </div>
+                </div>
+                
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="avatar" id="user-avatar">
+                            <!-- JS will inject initials -->
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name" id="user-display-name">Loading...</span>
+                            <span class="user-role" id="user-display-role">Loading...</span>
+                        </div>
+                    </div>
+                    <button id="btn-logout" class="btn-secondary logout-btn" title="ออกจากระบบ">
+                        <i data-lucide="log-out"></i>
+                        <span>ออกจากระบบ</span>
+                    </button>
+                </div>
+            </header>
+
+            <main class="content-container">
+                <!-- ==================== 2. SUPERVISOR VIEW ==================== -->
+                <section id="supervisor-view" class="view-panel hidden">
+                    <!-- Dashboard Statistics -->
+                    <div class="dashboard-stats">
+                        <div class="stat-card glass border-blue">
+                            <div class="stat-icon bg-blue-light text-blue"><i data-lucide="layers"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-total-tasks">0</span>
+                                <span class="stat-label">งานทั้งหมดในระบบ</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass border-orange">
+                            <div class="stat-icon bg-orange-light text-orange"><i data-lucide="clock"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-pending-tasks">0</span>
+                                <span class="stat-label">กำลังดำเนินการ</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass border-purple">
+                            <div class="stat-icon bg-purple-light text-purple"><i data-lucide="eye"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-review-tasks">0</span>
+                                <span class="stat-label">รอตรวจทาน (Review)</span>
+                            </div>
+                        </div>
+                        <div class="stat-card glass border-red">
+                            <div class="stat-icon bg-red-light text-red"><i data-lucide="alert-triangle"></i></div>
+                            <div class="stat-data">
+                                <span class="stat-value" id="stat-overdue-tasks">0</span>
+                                <span class="stat-label">เลยกำหนดส่ง (Overdue)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Management Bar -->
+                    <div class="action-bar glass">
+                        <div class="search-filters">
+                            <div class="search-box">
+                                <i data-lucide="search"></i>
+                                <input type="text" id="supervisor-search" placeholder="ค้นหาชื่องานหรือรายละเอียด...">
+                            </div>
+                            <div class="filter-group">
+                                <select id="filter-assignee">
+                                    <option value="all">พนักงานทุกคน</option>
+                                    <option value="somchai">คุณสมชาย (Somchai)</option>
+                                    <option value="somsri">คุณสมศรี (Somsri)</option>
+                                    <option value="wichai">คุณวิชัย (Wichai)</option>
+                                    <option value="unassigned">ยังไม่มอบหมาย</option>
+                                </select>
+                                <select id="filter-status">
+                                    <option value="all">ทุกสถานะ</option>
+                                    <option value="todo">ต้องทำ (To Do)</option>
+                                    <option value="inprogress">กำลังทำ (In Progress)</option>
+                                    <option value="review">รอตรวจทาน (Review)</option>
+                                    <option value="done">เสร็จสิ้น (Done)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <button id="btn-create-task" class="btn-primary">
+                            <i data-lucide="plus-circle"></i> มอบหมายงานใหม่
+                        </button>
+                    </div>
+
+                    <!-- Task Grid for Supervisor Overview -->
+                    <div class="table-container glass">
+                        <div class="table-header">
+                            <h3><i data-lucide="clipboard-list"></i> ตารางตรวจสอบงานของทีมทั้งหมด</h3>
+                            <span class="task-count-tag" id="filtered-task-count">0 งาน</span>
+                        </div>
+                        <div class="grid-table">
+                            <div class="grid-table-header">
+                                <div>ชื่องาน / รายละเอียด</div>
+                                <div>ผู้รับผิดชอบ</div>
+                                <div>วันที่สร้าง</div>
+                                <div>กำหนดส่ง (Deadline)</div>
+                                <div>สถานะ</div>
+                                <div style="text-align: center;">จัดการ</div>
+                            </div>
+                            <div id="supervisor-task-list" class="grid-table-body">
+                                <!-- JS will populate items here -->
+                                <div class="no-data">
+                                    <i data-lucide="inbox" size="48"></i>
+                                    <p>ไม่พบข้อมูลงานในระบบ</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. TEAM MEMBER VIEW ==================== -->
+                <section id="member-view" class="view-panel hidden">
+                    <!-- Member Header & Filter -->
+                    <div class="member-action-bar glass">
+                        <div class="member-title-area">
+                            <h3 id="member-board-title">บอร์ดงานของคุณ</h3>
+                            <p>ลากการ์ดงานเพื่อเปลี่ยนสถานะ หรือใช้ปุ่มควบคุมด้านล่างการ์ด</p>
+                        </div>
+                        <button id="btn-member-create-task" class="btn-primary">
+                            <i data-lucide="plus-circle"></i> เพิ่มงานใหม่ของฉัน
+                        </button>
+                    </div>
+
+                    <!-- Kanban Board Layout -->
+                    <div class="kanban-board">
+                        
+                        <!-- Column 1: To Do -->
+                        <div class="kanban-column" data-status="todo">
+                            <div class="column-header border-top-gray">
+                                <div class="column-title">
+                                    <span class="indicator bg-gray"></span>
+                                    <h4>ต้องทำ (To Do)</h4>
+                                </div>
+                                <span class="column-count" id="count-todo">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="column-todo-list">
+                                <!-- Cards injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Column 2: In Progress -->
+                        <div class="kanban-column" data-status="inprogress">
+                            <div class="column-header border-top-blue">
+                                <div class="column-title">
+                                    <span class="indicator bg-blue"></span>
+                                    <h4>กำลังทำ (In Progress)</h4>
+                                </div>
+                                <span class="column-count" id="count-inprogress">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="column-inprogress-list">
+                                <!-- Cards injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Column 3: Review -->
+                        <div class="kanban-column" data-status="review">
+                            <div class="column-header border-top-purple">
+                                <div class="column-title">
+                                    <span class="indicator bg-purple"></span>
+                                    <h4>รอตรวจทาน (Review)</h4>
+                                </div>
+                                <span class="column-count" id="count-review">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="column-review-list">
+                                <!-- Cards injected here -->
+                            </div>
+                        </div>
+
+                        <!-- Column 4: Done -->
+                        <div class="kanban-column" data-status="done">
+                            <div class="column-header border-top-green">
+                                <div class="column-title">
+                                    <span class="indicator bg-green"></span>
+                                    <h4>เสร็จสิ้น (Done)</h4>
+                                </div>
+                                <span class="column-count" id="count-done">0</span>
+                            </div>
+                            <div class="kanban-cards-container" id="column-done-list">
+                                <!-- Cards injected here -->
+                            </div>
+                        </div>
+
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- ==================== TASK MODAL (Create & Edit Task) ==================== -->
+        <div id="task-modal" class="modal-overlay hidden">
+            <div class="modal-card glass">
+                <div class="modal-header">
+                    <h3 id="modal-title">มอบหมายงานใหม่</h3>
+                    <button id="btn-close-modal" class="btn-icon-close"><i data-lucide="x"></i></button>
+                </div>
+                <form id="task-form">
+                    <input type="hidden" id="task-id">
+                    
+                    <div class="form-group">
+                        <label for="task-title">ชื่องาน <span class="required">*</span></label>
+                        <input type="text" id="task-title" placeholder="ระบุหัวข้องานที่ต้องทำ..." required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="task-desc">รายละเอียดงาน</label>
+                        <textarea id="task-desc" rows="3" placeholder="ระบุรายละเอียด หรือข้อกำหนดของงานนี้..."></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group half" id="form-assignee-group">
+                            <label for="task-assignee">ผู้รับผิดชอบ <span class="required">*</span></label>
+                            <select id="task-assignee">
+                                <option value="somchai">คุณสมชาย (Somchai)</option>
+                                <option value="somsri">คุณสมศรี (Somsri)</option>
+                                <option value="wichai">คุณวิชัย (Wichai)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group half">
+                            <label for="task-status">สถานะ</label>
+                            <select id="task-status">
+                                <option value="todo">ต้องทำ (To Do)</option>
+                                <option value="inprogress">กำลังทำ (In Progress)</option>
+                                <option value="review">รอตรวจทาน (Review)</option>
+                                <option value="done">เสร็จสิ้น (Done)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group half">
+                            <label for="task-date">วันที่สร้าง</label>
+                            <input type="date" id="task-date" readonly>
+                        </div>
+                        
+                        <div class="form-group half">
+                            <label for="task-deadline">กำหนดส่ง (Deadline) <span class="required">*</span></label>
+                            <input type="date" id="task-deadline" required>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-footer">
+                        <button type="button" id="btn-cancel-task" class="btn-secondary">ยกเลิก</button>
+                        <button type="submit" class="btn-primary" id="btn-submit-task">บันทึกข้อมูล</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Application Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
