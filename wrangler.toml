@@ -5,5 +5,5 @@ pages_build_output_dir = "."
 [[d1_databases]]
 binding = "DB"
 database_name = "teamflow-db"
-database_id = "REPLACE_WITH_DATABASE_ID"
+database_id = "50f804eb-798d-4544-9838-901dbab38bd9"
 migrations_dir = "migrations"
